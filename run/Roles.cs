@@ -28,7 +28,10 @@ static class Roles
         var dir = Path.Combine(a.Root, "method", "roles");
         var file = Path.Combine(dir, role + ".md");
         if (!File.Exists(file)) throw new EspalierError($"No role file {file}");
-        return T.ReadText(Path.Combine(dir, "common.md")).TrimEnd() + "\n\n" + T.ReadText(file);
+        // What holds on Unity is kept apart from the role texts, in method/unity, and is put after them: after the
+        // rules every role follows, and after the role's own text.
+        string OnUnity(string name) => Path.Combine(a.Root, "method", "unity", name + ".md") is var extra && File.Exists(extra) ? "\n\n" + T.ReadText(extra).TrimEnd() : "";
+        return T.ReadText(Path.Combine(dir, "common.md")).TrimEnd() + OnUnity("common") + "\n\n" + T.ReadText(file).TrimEnd() + OnUnity(role) + "\n";
     }
 
     // ---------- the task ----------
@@ -146,8 +149,12 @@ static class Roles
             // copy of the source that is not the platform yet. A role that searches the folder would find it.
             if (Directory.Exists(a.Platform))
             {
-                add.Add(a.Platform); protect.Add(a.Platform);
-                head.Add($"PLATFORM (read only): {Slash(a.Platform)}. The platform is what its own version control tracks there. " +
+                // Where the platform is several repositories, a role is let into each of them and not into the folder
+                // that holds them, which may hold the application as well.
+                foreach (string folder in a.PlatformFolders()) { add.Add(folder); protect.Add(folder); }
+                head.Add($"PLATFORM (read only): {Slash(a.Platform)}. " +
+                         (a.Repositories.Count > 0 ? $"It is these repositories inside that folder, and nothing else there: {string.Join(", ", a.Repositories)}. A file of the platform is named from that folder, so its path begins with its repository. " : "") +
+                         "The platform is what its own version control tracks there. " +
                          "A folder it ignores, such as a second checkout kept inside it, is not the platform: read nothing in one, and build nothing inside the platform's folder.");
                 if (files) head.Add("COMMANDS: nothing is typed to a command you run, so one that waits for input never ends. Give each command its input as an argument or a file, and a time limit where it could run on. " +
                                     "Start the ones that do not need each other's results together, up to ten at once, and fewer where each takes much memory. Do not sit waiting on a long one while there is other work. " +
@@ -1068,8 +1075,11 @@ static class Roles
             {
                 var file = a.Rel($"requests/{job.Target}.md");
                 if (!File.Exists(file)) throw new EspalierError($"No request {job.Target}");
-                cwd = a.Platform;
-                work = "It is the platform. You are working in it, under its own rules.";
+                // A request names its files from the platform's folder. Where the platform is several repositories, the
+                // one its WHERE line begins with is the one to work in.
+                cwd = a.RepositoryOf(T.Get(T.Read(file), "WHERE") ?? "") is { } repository ? Path.Combine(a.Platform, repository) : a.Platform;
+                work = "It is the platform. You are working in it, under its own rules." +
+                       (a.Repositories.Count > 0 ? $" The platform is several repositories in {Slash(a.Platform)}, and this is the one the request names first. A file it names is given from that folder." : "");
                 ownRules = true;
                 Give($"requests/{job.Target}.md", "THE REQUEST");
                 GivePack("pack.md", "how to work on the platform");
@@ -1678,7 +1688,8 @@ static class Roles
                     bool same = One("PARTS").ToUpperInvariant().StartsWith("UNCHANGED") && pack.Parts.Count > 0;
                     if (forPack.TryGetValue("parts.md", out var list))
                     {
-                        bool InPlatform(string p) => File.Exists(Path.Combine(a.Platform, p)) || Directory.Exists(Path.Combine(a.Platform, p));
+                        bool InPlatform(string p) => (File.Exists(Path.Combine(a.Platform, p)) || Directory.Exists(Path.Combine(a.Platform, p)))
+                            && (a.Repositories.Count == 0 || a.Repositories.Contains(p.Replace('\\', '/').TrimStart('/').Split('/')[0], StringComparer.OrdinalIgnoreCase));
                         if (pack.TakeParts(list, InPlatform) == null) return "unusable: parts.md lists no part with a name and files that exist" + extra;
                     }
                     else if (!same) return "unusable: no parts.md in the reply" + extra;

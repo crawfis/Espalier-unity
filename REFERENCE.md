@@ -761,7 +761,36 @@ Three kinds of thing can come back to you while pieces are built:
 To have a piece specified and built again: `.espalier\espalier stale <piece>`. Rebuilding
 is the normal way to change something.
 
+## The Unity pack
+
+An application set up here is a Unity game, and its pack is `unity`, among the packs you
+have or in a folder `packs` beside Espalier's. The first application starts it, from
+`<espalier>\unity\pack.md`. Its `pack.md` is filled in from the start: how a game is
+divided, laid out, built, tried and looked at. It is yours from then on. Correct it there,
+and it holds for every game on this computer. Where the correction should hold for
+everyone, make it in `<espalier>\unity\pack.md` as well.
+
+Its platform is four repositories in one folder, named on its `REPOSITORIES` line, with
+the folder on its `PLATFORM` line. From a console, in a new application's folder:
+
+```
+<espalier>\espalier init                              the repositories are beside Espalier's folder
+<espalier>\espalier init --repositories D:\unity     they are in another folder
+```
+
+The cataloger reads the repositories into the pack once, when building starts. When one
+of them moves to a new commit, only the parts whose files changed are read again.
+
+A model's own Unity Editors have no window. Each call opens one on the small project of
+the piece it works on, and it is ended with the call. To watch one, open the same project
+in the Unity Hub after the call has ended: `<the application>\code\<system>\<piece>\src\example`.
+The game itself is the project in `code\_app\src`.
+
 ## A platform that is new to Espalier
+
+This is for an application that is no Unity game. From a console it is `espalier init
+--pack <folder> --platform <folder>`, and on the page it is the box for another
+platform's folder.
 
 What is known of a platform is kept in its pack. When you set up an application on a
 platform that has none, one is started beside the packs you have, or in a folder `packs`

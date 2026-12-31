@@ -154,7 +154,7 @@ class Pack
     // ---------- pack.md ----------
 
     const string NotesBlank = "Anything else a role should know before it touches this platform goes here.";
-    static readonly string[] PackLabels = { "PACK", "PLATFORM", "MAINTAINER", "RULES", "BUILD OUTPUT", "BUILD", "DRAFTED BY" };
+    static readonly string[] PackLabels = { "PACK", "PLATFORM", "REPOSITORIES", "MAINTAINER", "RULES", "BUILD OUTPUT", "BUILD", "DRAFTED BY" };
 
     static bool IsLabel(string line) => PackLabels.Any(k => line.StartsWith(k + ":", StringComparison.Ordinal));
     static bool IsNote(string line) => line.Trim().Length > 0 && line.Trim() != NotesBlank && !IsLabel(line);

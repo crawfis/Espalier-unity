@@ -1,4 +1,14 @@
-# Espalier
+# Espalier for Unity
+
+This is Espalier in an edition that builds Unity games. A game made with it talks
+between its parts only through events
+([EventsPublisher](https://github.com/crawfis/EventsPublisher)), is divided and started as
+[EndlessRunnerTemplate](https://github.com/crawfis/EndlessRunnerTemplate) is, has its
+screens made as [ConsumerUI_RxGames](https://github.com/crawfis/ConsumerUI_RxGames) makes
+them, and may use the effects of [UnityJuice](https://github.com/crawfis/UnityJuice). The
+models build, try and photograph it through Unity's own command line, with no window.
+[What is different here](#what-is-different-in-this-edition) is at the end. The rest of
+this file is Espalier's own, and holds for both.
 
 Espalier builds an application from what you say you want. It uses AI models, and it
 builds on a library or framework you already have. It asks you the questions that are
@@ -13,12 +23,11 @@ changes, because building again is cheap.
 
 ## Start
 
-You need the .NET SDK (8 or later), git, and Claude Code, signed in. `START.md` has the
-whole list. Then:
+You need the .NET SDK (8 or later), git, Claude Code, signed in, a Unity 6 Editor with
+the `unity` command line, and the four repositories above, cloned beside this folder.
+`START.md` has the whole list. Then, in this folder:
 
 ```
-git clone https://github.com/crawfis/Espalier-ai-dev
-cd Espalier-ai-dev
 .\espalier.cmd          on Linux: ./espalier.sh
 ```
 
@@ -149,7 +158,8 @@ do when they are left to build an application by themselves.
     one the early decisions are lost.
 20. **Nothing here assumes your library or your language.** What is particular to a
     platform is kept in a folder of its own, called its *pack*, and every application on
-    that platform shares it.  
+    that platform shares it. This edition makes one exception, and says so: it assumes
+    Unity. What is particular to the libraries a game is built on is still in the pack.  
     *The trouble:* instructions written for one project mislead a model in the next one.
 21. **Espalier's own rules are treated like anything else it builds.** None of them is
     final (1). A rule is added or changed because a run on a real application showed that
@@ -236,6 +246,28 @@ Everything longer is in a file of its own, to be opened when it is needed.
 | Say which models this computer has | **This computer** on the page. `machine.md` says what each line of it means |
 | Let other people answer and try it, or use the page when you are away | **People** on the page, and `START.md` |
 | Run an application on a Claude Project | `project\README.md` |
+
+## What is different in this edition
+
+- **The platform is given.** A game is built on Unity and four repositories, read from one
+  folder. Setting up an application asks for nothing about them, and starts the pack that
+  describes them from `unity\pack.md`.
+- **A system is an event domain.** What one system offers another is the events it can be
+  asked with and the events it tells with. Nothing else crosses from one to the next.
+- **A piece is a Unity package,** with a small Unity project beside it that tries it. The
+  game itself is a Unity project that names every piece. So versions of a piece can be
+  built and compared side by side, and the compiler keeps a layer from reaching up.
+- **Only Unity compiles and runs the code,** through the `unity` command line. Scenes and
+  prefabs are made through the Editor and never written as text. A picture and a
+  recording are taken from the game as it plays, and a trial plays it by publishing the
+  events a player's hands would.
+- **The role texts are unchanged.** What a role has to know because of Unity is in
+  `method\unity\`, one short file for a role, and is put after the role's own text.
+
+**Where this edition stands.** The program's self-check passes, and the way a piece is laid
+out, compiled, tested, played, photographed and built was tried by hand in Unity 6000.6.
+No game has been built with it on models yet. `archive\choices.md` has the reasons, from
+number 220.
 
 To change Espalier itself, start with `CLAUDE.md`. It says what the rest is for: `method\`,
 which has how the work is run and each role's text, `run\`, which is the program, and

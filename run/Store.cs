@@ -643,12 +643,14 @@ class App
         Dir = Path.Combine(Home, StateFolder);
         if (!File.Exists(Path.Combine(Dir, "app.md")))
             throw new EspalierError($"{Home} is not set up as an application: {Path.Combine(Dir, "app.md")} is missing.\n" +
-                                   "Run this in the application's folder: espalier init --pack <the pack's folder>");
+                                   "Run this in the application's folder: espalier init");
         var app = T.Read(Path.Combine(Dir, "app.md"));
         Name = T.Get(app, "APP") is { Length: > 0 } n ? n : Path.GetFileName(Home);
         // PACK and CODE are folders. A path that is not absolute starts at the application's folder.
         PackDir = T.Get(app, "PACK") is { Length: > 0 } pack ? Path.GetFullPath(Path.Combine(Home, pack)) : Path.Combine(Dir, "no-pack");
-        Platform = (T.Get(T.Read(Path.Combine(PackDir, "pack.md")), "PLATFORM") ?? "").Trim();
+        var packLines = T.Read(Path.Combine(PackDir, "pack.md"));
+        Platform = (T.Get(packLines, "PLATFORM") ?? "").Trim();
+        Repositories = (T.Get(packLines, "REPOSITORIES") ?? "").Split(',', ';').Select(x => x.Trim().Trim('`', '/', '\\')).Where(x => x.Length > 0 && !x.StartsWith('<')).ToList();
         Code = Path.GetFullPath(Path.Combine(Home, T.Get(app, "CODE") is { Length: > 0 } code ? code : "code"));
         Machine = new Machine(root);
         _seatsAt = File.GetLastWriteTimeUtc(Path.Combine(Dir, "roles.md"));
@@ -1012,6 +1014,28 @@ class App
 
     public Pack Pack() => new(PackDir);
 
+    /// <summary>
+    /// The repositories that make up the platform, where it is more than one: folders inside the platform's folder,
+    /// as the pack's REPOSITORIES line names them. Empty where the platform's folder is the one repository. A file of
+    /// the platform is then named from the platform's folder all the same, so its path begins with its repository.
+    /// </summary>
+    public readonly List<string> Repositories;
+
+    /// <summary>The folders a role is let into to read the platform: each repository, or the platform's own folder.</summary>
+    public List<string> PlatformFolders() => Repositories.Count == 0 ? new() { Platform }
+        : Repositories.Select(r => Path.Combine(Platform, r)).Where(Directory.Exists).ToList();
+
+    /// <summary>The repository a path of the platform is in, or the first one. Null where the platform is one repository.</summary>
+    public string? RepositoryOf(string path)
+    {
+        if (Repositories.Count == 0) return null;
+        string first = path.Replace('\\', '/').TrimStart('/').Split('/')[0];
+        return Repositories.FirstOrDefault(r => r.Equals(first, StringComparison.OrdinalIgnoreCase)) ?? Repositories[0];
+    }
+
+    /// <summary>Joins the commits of the repositories into what stands for the platform's commit, in the order they are named.</summary>
+    const char CommitsJoinedBy = '+';
+
     /// <summary>The self-check puts its own answers here in place of git.</summary>
     public static Func<string, string>? CommitOf;
     public static Func<string, string, string, List<string>?>? ChangedFiles;
@@ -1030,7 +1054,14 @@ class App
     {
         if (CommitOf != null) return CommitOf(Platform);
         if (_at != null && (DateTime.UtcNow - _atRead).TotalSeconds < 5) return _at;
-        _at = Directory.Exists(Platform) ? (Git("rev-parse", "--short=12", "HEAD") ?? "").Trim() : "";
+        if (!Directory.Exists(Platform)) _at = "";
+        else if (Repositories.Count == 0) _at = (Git("rev-parse", "--short=12", "HEAD") ?? "").Trim();
+        else
+        {
+            // One that git cannot answer for leaves the whole unknown: a part of it could change without being seen.
+            var each = Repositories.Select(r => (GitIn(Path.Combine(Platform, r), "rev-parse", "--short=12", "HEAD") ?? "").Trim()).ToList();
+            _at = each.All(c => c.Length > 0) ? string.Join(CommitsJoinedBy, each) : "";
+        }
         _atRead = DateTime.UtcNow;
         return _at;
     }
@@ -1042,15 +1073,39 @@ class App
         if (ChangedFiles != null) return ChangedFiles(Platform, from, to);
         string key = from + ".." + to;
         if (_changed.TryGetValue(key, out var known)) return known;
-        var text = Git("diff", "--name-only", "--relative", from, to);
-        var files = text?.Split('\n').Select(x => x.Trim().Trim('"')).Where(x => x.Length > 0).ToList();
+        static List<string>? Names(string? text) => text?.Split('\n').Select(x => x.Trim().Trim('"')).Where(x => x.Length > 0).ToList();
+        List<string>? files;
+        if (Repositories.Count == 0) files = Names(Git("diff", "--name-only", "--relative", from, to));
+        else
+        {
+            // Each repository is asked about its own two commits, and its files are named from the platform's folder.
+            string[] was = from.Split(CommitsJoinedBy), now = to.Split(CommitsJoinedBy);
+            files = was.Length == Repositories.Count && now.Length == Repositories.Count ? new() : null;
+            for (int i = 0; files != null && i < Repositories.Count; i++)
+            {
+                if (was[i] == now[i]) continue;
+                var inOne = Names(GitIn(Path.Combine(Platform, Repositories[i]), "diff", "--name-only", "--relative", was[i], now[i]));
+                if (inOne == null) files = null; else files.AddRange(inOne.Select(f => Repositories[i] + "/" + f));
+            }
+        }
         _changed[key] = files;
         return files;
     }
 
     /// <summary>Every file of the platform that git tracks, relative to its folder. Null when that cannot be worked out.</summary>
-    public List<string>? Tracked() => TrackedFiles != null ? TrackedFiles(Platform)
-        : Git("ls-files")?.Split('\n').Select(x => x.Trim().Trim('"')).Where(x => x.Length > 0).ToList();
+    public List<string>? Tracked()
+    {
+        if (TrackedFiles != null) return TrackedFiles(Platform);
+        static List<string>? Names(string? text) => text?.Split('\n').Select(x => x.Trim().Trim('"')).Where(x => x.Length > 0).ToList();
+        if (Repositories.Count == 0) return Names(Git("ls-files"));
+        var all = new List<string>();
+        foreach (string r in Repositories)
+        {
+            if (Names(GitIn(Path.Combine(Platform, r), "ls-files")) is not { } inOne) return null;
+            all.AddRange(inOne.Select(f => r + "/" + f));
+        }
+        return all;
+    }
 
     /// <summary>Asks git about the platform, and changes nothing there. Null when git is missing or says no.</summary>
     string? Git(params string[] args)
