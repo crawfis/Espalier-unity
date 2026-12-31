@@ -148,6 +148,10 @@ static partial class Ask
         string Was(string name, string otherwise = "") => E(given?.Invoke(name) is { } v ? v : otherwise);
         var known = Setup.Applications(site.Root).Where(h => a == null || !string.Equals(h, a.Home, StringComparison.OrdinalIgnoreCase)).ToList();
         var packs = Setup.Packs(site.Root);
+        // The Unity pack leads the list, also before it is there: setting an application up on it starts it.
+        string unity = UnityPack.Folder(site.Root);
+        var onUnity = packs.Where(p => string.Equals(p.Folder, unity, StringComparison.OrdinalIgnoreCase)).ToList();
+        packs = (onUnity.Count > 0 ? onUnity : new() { (unity, UnityPack.Called + ": started when you set this up") }).Concat(packs.Except(onUnity)).ToList();
         string beside = Path.GetDirectoryName(Path.TrimEndingDirectorySeparator(Path.GetFullPath(site.Root))) ?? site.Root;
         var sb = new StringBuilder(a == null
             ? "<h1>Start with Espalier</h1>\n<p>Espalier builds an application from what you say you want. It asks you the questions that are yours to answer, and builds, compares and tries the pieces itself. All of it is done from this page.</p>\n"
@@ -170,7 +174,7 @@ static partial class Ask
                   (packs.Count > 0
                     ? "<select id=\"pack\" name=\"pack\">" + string.Join("", packs.Select(p => $"<option value=\"{E(p.Folder)}\"{(p.Folder == chosen ? " selected" : "")}>{E(Path.GetFileName(p.Folder))}{(p.Platform.Length > 0 ? $" ({E(p.Platform)})" : "")}</option>")) +
                       $"<option value=\"\"{(chosen.Length == 0 ? " selected" : "")}>another one, given below</option></select>\n" : "\n") +
-                  "<span class=\"hint\">The platform: the libraries or framework your application uses, in a folder on this machine. It is read, and never changed without you.</span></p>\n" +
+                  "<span class=\"hint\">The platform: the engine and the libraries your game uses. Here that is Unity with EventsPublisher, read from repositories on this machine. They are read, and never changed without you.</span></p>\n" +
                   $"<p><label for=\"platform\"><b>{(packs.Count > 0 ? "Another platform's folder" : "The platform's folder")}</b></label><input id=\"platform\" name=\"platform\" value=\"{Was("platform")}\">\n" +
                   "<span class=\"hint\">What is learned of a platform is kept in a <i>pack</i>: a folder of notes that every application on it shares. One is started for it, " +
                   $"beside {(packs.Count > 0 ? "the packs you have" : $"Espalier, in <code>{E(Path.Combine(beside, "packs"))}</code>")}, and the first run fills it in.</span></p>\n" +

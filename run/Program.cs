@@ -14,8 +14,12 @@ static class Program
         Run these in the application's own folder (or add --app <folder>). After "init", the application
         has its own way in: .espalier\espalier.cmd, and .espalier/espalier.sh for a Bash shell.
 
-          espalier init --pack <folder> [--platform <folder>] [--code <folder>] [--name <n>] [--owner <n>]
-                                                     set this folder up as an application, or point it at Espalier again
+          espalier init [--repositories <folder>] [--code <folder>] [--name <n>] [--owner <n>]
+                                                     set this folder up as a Unity game, or point it at Espalier again.
+                                                     The Unity pack is started where there is none, from the repositories
+                                                     in that folder, or in the one Espalier's own folder is in
+          espalier init --pack <folder> [--platform <folder>]
+                                                     the same, built on another pack, or on a platform that has none yet
           espalier run [--max <n>] [--only <role,role>] [--under <part>] [--watch] [--publish]
                                                      run everything that is ready, until nothing is.
                                                      --watch keeps going and picks up new answers.
@@ -485,7 +489,7 @@ static class Program
         if (!string.IsNullOrWhiteSpace(given)) return Path.GetFullPath(given);
         if (InApplication() is { } home) return home;
         throw new EspalierError("This folder is not inside an application. Go to the application's folder, or add --app <its folder>.\n" +
-                               "To set a folder up as an application, run in it: espalier init --pack <the pack's folder>");
+                               "To set a folder up as an application, run in it: espalier init");
     }
 
     /// <summary>The application the current folder is in, or the one the environment names. Null where there is none.</summary>

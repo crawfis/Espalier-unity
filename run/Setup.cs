@@ -27,15 +27,18 @@ static class Setup
             string code = opt.GetValueOrDefault("code") ?? "code";
             // A project that is there already may have a folder of that name. Espalier clears up in its own, so it takes another.
             if (!opt.ContainsKey("code") && Directory.Exists(Path.Combine(home, code)) && Directory.EnumerateFileSystemEntries(Path.Combine(home, code)).Any()) code = "espalier-code";
-            string pack = Path.GetFullPath(opt.GetValueOrDefault("pack") ?? throw new EspalierError(
-                "'init' needs --pack <folder>: the pack that describes the platform this application is built on.\n" +
-                "For a platform with no pack yet, add --platform <its folder> and the pack is started for you."));
+            // An application here is a Unity game unless it is said to be built on something else, so the Unity pack
+            // is the one it gets where neither a pack nor a platform is named.
+            string pack = Path.GetFullPath(opt.GetValueOrDefault("pack") ?? (opt.ContainsKey("platform") ? throw new EspalierError(
+                "'init' needs --pack <folder> with --platform: the folder the pack for that platform is, or is started, in.") : UnityPack.Folder(root)));
             if ((pack + Path.DirectorySeparatorChar).StartsWith(Path.GetFullPath(root) + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
                 throw new EspalierError("A pack is written to as the platform is surveyed, so it cannot live inside Espalier's folder.");
             var packFile = Path.Combine(pack, "pack.md");
-            if (!File.Exists(packFile))
+            if (!File.Exists(packFile) && !opt.ContainsKey("platform"))
+                started = UnityPack.Start(root, pack, owner, opt.GetValueOrDefault("repositories"));
+            else if (!File.Exists(packFile))
             {
-                string platform = opt.GetValueOrDefault("platform") ?? throw new EspalierError($"There is no pack at {pack}. Add --platform <the platform's folder> to start one there.");
+                string platform = opt["platform"];
                 T.Write(packFile, new[]
                 {
                     $"PACK: {Path.GetFileName(pack)}", $"PLATFORM: {Slash(Path.GetFullPath(platform))}", $"MAINTAINER: {owner}",
@@ -95,7 +98,7 @@ static class Setup
             $"exec \"{Slash(Path.Combine(root, "espalier.sh"))}\" --app \"$(cd \"$(dirname \"$0\")/..\" && (pwd -W 2>/dev/null || pwd))\" \"$@\"\n");
 
         // A Claude Code session started in the application's folder can read the platform, the pack and the method.
-        AlsoReach(Path.Combine(home, ".claude", "settings.local.json"), a.Platform, a.PackDir, root);
+        AlsoReach(Path.Combine(home, ".claude", "settings.local.json"), a.PlatformFolders().Append(a.PackDir).Append(root).ToArray());
         var claudeMd = Path.Combine(home, "CLAUDE.md");
         var had = T.ReadText(claudeMd);
         if (!had.Contains("<!-- espalier -->"))
@@ -117,7 +120,7 @@ static class Setup
                 "- Record an owner's answer word for word with `answer`. Never reword it, and never treat it as final:",
                 "  it is read back and pushed back on.",
                 "- A version is not edited after it is built. A change means a new version, asked for through Espalier.",
-                $"- The platform is at `{Slash(a.Platform)}`. Use it. Do not copy from it or write beside it. If it is",
+                $"- The platform is at `{Slash(a.Platform)}`{(a.Repositories.Count > 0 ? $" ({string.Join(", ", a.Repositories)})" : "")}. Use it. Do not copy from it or write beside it. If it is",
                 "  wrong, say so. Never change it from here.",
                 "<!-- /espalier -->",
             }));

@@ -30,7 +30,7 @@ it. It can live in the platform's own repository or in one of its own.
 
 | File | Holds |
 |---|---|
-| `pack.md` | Labeled lines: `PACK`, `PLATFORM` (the library's folder), `MAINTAINER`, `RULES` (the library's own file on how to work in it), `BUILD`, `BUILD OUTPUT` (the folders a build writes inside a piece's folder, such as `bin, obj`, or `NONE`; without it no `src` folder is kept). Then notes: anything else a role should know. Under "Building on it" they say how an application on the platform is written and built: its language, what it targets, how it refers to the platform, and how a piece is laid out, one that other pieces use and one that a person starts. The builder and the comparer are given the file |
+| `pack.md` | Labeled lines: `PACK`, `PLATFORM` (the library's folder), `REPOSITORIES` (only where the platform is several repositories: the folders inside the platform's folder that are the platform, such as `EventsPublisher, UnityJuice`), `MAINTAINER`, `RULES` (the library's own file on how to work in it), `BUILD`, `BUILD OUTPUT` (the folders a build writes inside a piece's folder, such as `bin, obj`, or `NONE`; without it no `src` folder is kept). Then notes: anything else a role should know. Under "Building on it" they say how an application on the platform is written and built: its language, what it targets, how it refers to the platform, and how a piece is laid out, one that other pieces use and one that a person starts. The builder and the comparer are given the file |
 | `parts.md` | The platform's parts, one block each, and what was left out |
 | `purpose-index.md` | Each capability as a purpose in plain words, then the member and where it is documented. One `## <part>` section per part |
 | `vocabulary.md` | The library's word for a thing and what it means, our word for it where an application has one, and words that collide. One `## <part>` section per part |
@@ -61,6 +61,11 @@ READ AT: <commit>                        kept by Espalier
   reads that part again.
 - READ AT and PARTS AT are commits of the platform. When it is at a new commit, a part is
   read again only if one of its FILES changed. Work that is not committed is not seen.
+- Where `pack.md` has a `REPOSITORIES` line, a file of the platform is still named from
+  the platform's folder, so its path begins with its repository:
+  `EventsPublisher/Runtime/EventsFor.cs`. A commit of the platform is then the commits
+  of the repositories, in the order they are named, joined by `+`. Nothing else in the
+  platform's folder is the platform.
 - `pack.md` belongs to the maintainer. The cataloger fills in RULES, BUILD, BUILD OUTPUT
   and the notes where they are blank, and nothing else. A `DRAFTED BY` line on it says
   that nobody has read the draft yet.

@@ -14,12 +14,21 @@ when you need them. Everything in more detail, and the same from the console, is
 - git.
 - Claude Code, signed in with a claude.ai plan.
 - A browser.
+- A Unity 6 Editor, and Unity's command line, `unity`. `unity editors` lists the Editors
+  it finds, and `unity license` says whether one may be used. The game's projects name
+  the newest Editor that is installed.
+- The four repositories a game is built on, each cloned into the same folder: the one
+  Espalier's own folder is in, unless you say another.
+  `git clone https://github.com/crawfis/EventsPublisher`, and the same for
+  `EndlessRunnerTemplate`, `ConsumerUI_RxGames` and `UnityJuice`. They are read, and
+  changed only by a repair you start yourself.
 - Better with: the Codex CLI, signed in with ChatGPT, the Antigravity CLI, signed in
   with a personal Google account, and Ollama with local models. The questioning of your
   answers is meant to come from more than one company's models. `machine.md` says what has
   been run on each.
-- The library, framework or engine your application is to be built on, in a folder on
-  this computer. This is called the *platform*.
+- Nothing else for the *platform*, which is what an application is built on: here it is
+  Unity and those four repositories. An application can still be built on another
+  platform, as `REFERENCE.md` says, and is then no Unity game.
 
 No call uses a paid API. The variables named on the STRIP line of `machine.md`, such as
 `ANTHROPIC_API_KEY`, are removed from the environment of every call.
@@ -28,17 +37,18 @@ No call uses a paid API. The variables named on the STRIP line of `machine.md`, 
 
 ### By hand
 
-1. **Clone it** into a folder of its own:
-   `git clone https://github.com/crawfis/Espalier-ai-dev C:\Repos\Github\Espalier-ai-dev`.
-   Below, `<espalier>` is that folder.
+1. **Have it in a folder of its own,** beside the four repositories. Below, `<espalier>`
+   is that folder.
 2. **Open the page.** Run `<espalier>\espalier.cmd`, or double-click it. The first time, it
    builds the program. The page then opens in your browser. Leave the console window
    open: closing it closes the page. Ctrl+C in it ends it.
 3. **Look at this computer,** once. The page finds which tools are installed and signed in,
    and suggests which model does what. Change what you like and save it. It calls no model
    unless you press the button that tries them.
-4. **Set up an application.** The page asks for its folder, what it is built on, and your
-   name. No model is called yet.
+4. **Set up an application.** The page asks for its folder and your name. What it is built
+   on is already chosen: Unity, with EventsPublisher. The first time, the pack that
+   describes them is started, and you are told what to clone if a repository is missing.
+   No model is called yet.
 5. **Say what you want built,** in your own words. What it is for and who will use it
    matter most.
 6. **Answer what it asks you.** The first questions come after several minutes. While you
@@ -343,6 +353,8 @@ open page holds the program. Then run `<espalier>\espalier selfcheck`.
 | "No model holds the ... seat in roles.md" | A role has nobody to run it | Add the seat to `.espalier\roles.md` with a model that **This computer** lists |
 | "... has no tools and ... needs them" | A model that can only reply holds a role that must read the platform or run code | Give that seat a model with tools |
 | "Espalier's own machine.md has changed since this computer's file was saved" | A newer Espalier lists other models or settings, and this computer's file is the one that is read | Open **This computer**, see what differs, and save it again |
+| "A Unity game is built on 4 repositories ... missing" | A repository the pack is started from is not in the folder they are read from | Clone what it names, and set the application up again |
+| A version's folder cannot be removed, or a Unity project says it is open already | A Unity Editor is still open on it. One a call started is ended with the call, and one you opened is not | `unity status` lists them, and `unity close <project>` closes one |
 | "The pack names no platform folder that exists" | The PLATFORM line of the pack's `pack.md` is wrong on this machine | Correct it |
 | "The survey starts when the platform's parts have been read" | The catalog is not finished | `run --only cataloger`, or put `hold: cataloger` in `roles.md` to go on without it |
 | A band saying the questions are being rethought, and the list dimmed | The frame is being written again from what you said, or the questions are being looked over | Nothing. The page moves on by itself |

@@ -1,6 +1,10 @@
-# Espalier
+# Espalier for Unity
 
-This repository is a tool: a method for building applications on a platform library,
+This repository is Espalier, in an edition that builds Unity games. It was taken from
+https://github.com/crawfis/Espalier-ai-dev (the remote `upstream`), and is kept close to
+it so that a change there can be merged in.
+
+It is a tool: a method for building applications on a platform library,
 and the program that runs it. The method is set-based structured design: a breakdown
 into systems, pieces and mini-specs, with several versions of each piece built and
 narrowed by evidence. An application lives in its own folder and points here.
@@ -22,6 +26,11 @@ they ask for that.
   on first use into `run/out`, which git ignores. After changing `run/*.cs`, delete
   `run/out`. Until then the program says, on every command, that it is older than its
   source.
+- `unity/pack.md`: the text a new Unity pack is started from: how a game is divided, laid
+  out, built, tried and looked at, and what the four repositories it is built on are
+  for. It is copied when an application is set up, since a pack is written to.
+- `method/unity/`: what a role has to know because the application is a Unity game, one
+  file for a role. The program puts each after the role's text.
 - `machine.md`: the models and how each is called, for a computer that has no file of its
   own. Where one was saved under **This computer** on the page, in
   `%LOCALAPPDATA%\Espalier\machine.md`, that one is read and this one is not.
@@ -44,5 +53,11 @@ When changing Espalier itself:
   the picture changes.
 - `method/layout.md` is opened by every role call. Keep it to how things are laid out
   now. Record a change to the layout, and why, in `archive/layout-changes.md`.
-- Nothing here may assume a particular platform. What is specific to a platform goes
-  in its pack, which lives outside this repository.
+- This edition assumes Unity, and nothing else. What follows from Unity goes in
+  `method/unity/` or `unity/pack.md`, and what is specific to a library goes in the pack,
+  which lives outside this repository.
+- Leave `method/roles/` and the rest of what came from `upstream` as it is wherever a
+  file of `method/unity/` can say the same. Each change to a file that came from there
+  is one more place where a merge can conflict. `git diff upstream/main` shows them.
+- Nothing is checked with `dotnet build` but Espalier's own program in `run/`. A game's
+  code is compiled only by Unity, through the `unity` command line.
