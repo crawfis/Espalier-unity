@@ -266,8 +266,8 @@ Everything longer is in a file of its own, to be opened when it is needed.
 
 **Where this edition stands.** The program's self-check passes, and the way a piece is laid
 out, compiled, tested, played, photographed and built was tried by hand in Unity 6000.6.
-No game has been built with it on models yet. `archive\choices.md` has the reasons, from
-number 220.
+No game has been built with it on models yet. `archive\unity-choices.md` has the
+reasons.
 
 To change Espalier itself, start with `CLAUDE.md`. It says what the rest is for: `method\`,
 which has how the work is run and each role's text, `run\`, which is the program, and
