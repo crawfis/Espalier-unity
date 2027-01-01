@@ -1263,3 +1263,24 @@ to four examinations in a night, by a model standing in for the owner (`archive/
      to work on a copy of the code as it was assembled, and a kept build be committed
      from that copy. Not done here: it changes rule 130's "in place" and when a build is
      committed, which is the owner's to decide. Tenet 3.
+
+220. A builder makes its code simpler before it hands it over. The owner asked whether
+     to add a clean-up, a refactor, or have the builders simplify. Two things were
+     missing from what a builder is told. A mend changed what the fault touched "and
+     nothing else", so what the change left unused stayed, and a piece grew with every
+     mend. And the reviewer was told to report an interface with one form behind it, a
+     layer that only passes things on and code nothing uses, while no builder was told
+     not to write them. So the builder has one more rule, **No more than it needs**,
+     which lists the same things the reviewer looks for, and one more step: once the
+     code runs, read it again as the programmer who changes it next, take out what the
+     piece can do without, build and run it again, and say on the RAN line what was
+     taken out. It costs no call, only a longer one. A mend simplifies only what it
+     wrote or changed: tidying the rest of a piece unasked would change code that was
+     tried and chosen, with nothing reported and nothing weighed. A builder sees one
+     piece, so this does nothing for what shows only across pieces, such as one type
+     written in several of them. That stays with the reviewer, whose reports are
+     weighed and then mended by builders. A round that refactors across pieces was not
+     added: the reviewer's route has not run on a model yet, so it is not known what
+     it leaves undone, and the owner decided that tests wait (choice 211), so nothing
+     but the trial of the whole build would catch what such a round broke. Not yet run
+     on a model. Tenets 6 and 15.

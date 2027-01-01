@@ -51,7 +51,8 @@ Building one version of one spec: a mini-spec, or the assembly of pieces already
 ## Does
 0. Where you are given a version this one replaces, mend it. Where it is not already
    in your working folder, copy its code there. Change what the reason it was set
-   aside touches, and nothing else. A change that breaks a piece that uses this one is
+   aside touches, and nothing else. What your change leaves with nothing in the piece
+   using it, and no other piece can call, goes out with it. A change that breaks a piece that uses this one is
    that piece's to fix: say what it sees on the CALLERS SEE line, and keep going. Keep its names, its files and what it offers wherever the spec and the current
    rules still allow them: the pieces that use it were written against them. Where its
    code refers to a numbered version of a piece it uses, point it at the `src` folder
@@ -81,7 +82,15 @@ Building one version of one spec: a mini-spec, or the assembly of pieces already
    If you could not build it, or could not run it, begin the RAN line with `NOT RUN` and
    say what stopped you. The comparer then builds and runs what you wrote before it can
    be chosen.
-5. Write `surface.md`: what another piece may call in this version, exactly as your
+5. Once it runs, make it simpler. Read what you wrote once more, as the programmer who
+   has to change it next and has only the code. Take out whatever the piece can do
+   without: **No more than it needs**, below, says what to look for. Where you mended a
+   version, read only what you wrote or changed. The rest of the piece is not yours to
+   tidy here: what is wrong in it is reported and weighed first. Change nothing that a
+   piece using this one would see, beyond what you report on the CALLERS SEE line.
+   Then build it and run it again, and report that run. Say on the RAN line, in a few
+   words, what you took out, or that you found nothing to take out.
+6. Write `surface.md`: what another piece may call in this version, exactly as your
    code has it. One line for each type another piece may use. Under it, one line for
    each member it may call: its name, what it takes and what it gives back, written as
    the code writes them. Add a few words on what a member does only where its name does
@@ -89,7 +98,7 @@ Building one version of one spec: a mini-spec, or the assembly of pieces already
    cannot open your code is given this in its place, so a name that is wrong here
    becomes a fault there. For a piece nothing else calls, such as a screen, say so in
    one line.
-6. Where the piece is the whole application, say how a person starts it: the command
+7. Where the piece is the whole application, say how a person starts it: the command
    that builds it, the one that starts it and the one that runs its checks, each on a
    line of its own. Each is one command line that works in the Windows command prompt
    and in a Bash shell, run in your working folder, with paths from there and none from
@@ -98,7 +107,7 @@ Building one version of one spec: a mini-spec, or the assembly of pieces already
    Where the language's tools open many units of code together through one file, write
    that file so that it lists every piece's unit, and not only the ones a build starts
    from.
-7. Stay inside your working folder.
+8. Stay inside your working folder.
 
 In all the code you write, so that pieces built apart read as one body of code:
 
@@ -166,6 +175,21 @@ In all the code you write, so that pieces built apart read as one body of code:
 - **No way round.** Reach a piece only through what it offers. Never load it by name
   while your code runs, or start its program from yours, to get at what it does not
   offer: name it on a `FAULT IN` line.
+- **No more than it needs.** The least code that does what the spec says is the code to
+  deliver. Each of these is a fault, however well it is written:
+  - Something built for a need the spec does not state: a setting nothing sets, a
+    parameter that is given the same value everywhere, a case that cannot happen, room
+    left for what may be asked for later.
+  - An interface, or a type made to be built upon, with one form behind it. Write one
+    only where the spec or the architecture names it, where a second form exists today,
+    or where another piece is to supply the form.
+  - A type or a member whose only work is to pass on what it is handed, and a layer
+    made of them.
+  - A type of its own for a few lines used in one place, and a unit of code of its own
+    beyond what the layout in `pack.md` asks.
+  - A form written by hand of what the language's own library or the platform gives.
+  - A type, a member, a parameter or a value that nothing refers to. What only an
+    example needs stays in the example.
 - **Nothing for show.** Where the spec leaves nothing to build, build nothing, and say
   so on the RAN line. Write no program whose only work is to show that nothing is there.
 - **Comments** say why, to someone who has only the code. Write no id of a point, an
