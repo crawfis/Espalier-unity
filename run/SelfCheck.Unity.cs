@@ -5,7 +5,7 @@ static partial class SelfCheck
 {
     static void OnUnity(string tmp, string espalier, Action<bool, string> Check)
     {
-        // 100. The Unity pack. An application that names neither a pack nor a platform is a Unity game. Its pack is
+        // Unity 1. The Unity pack. An application that names neither a pack nor a platform is a Unity game. Its pack is
         // started from the text kept with Espalier, with the folder that holds the repositories filled in, and only
         // where every repository it names is there to be read.
         string holds = Path.Combine(tmp, "unity-repositories"), game = Path.Combine(tmp, "unity-game");
@@ -29,7 +29,7 @@ static partial class SelfCheck
             "an application set up with neither a pack nor a platform gets the Unity pack, started from Espalier's own text with the folder of the repositories and the maintainer filled in; " +
             "while a repository is missing nothing is made, and what to clone is said; a role is let into each repository and not into the folder that holds them");
 
-        // 101. A platform of several repositories. Its commit is the commits of all of them, a file is named from the
+        // Unity 2. A platform of several repositories. Its commit is the commits of all of them, a file is named from the
         // folder that holds them, and what changed is asked of each repository that moved.
         var (commitOf, changedFiles, trackedFiles) = (App.CommitOf, App.ChangedFiles, App.TrackedFiles);
         try
@@ -66,7 +66,7 @@ static partial class SelfCheck
         }
         finally { App.CommitOf = commitOf; App.ChangedFiles = changedFiles; App.TrackedFiles = trackedFiles; }
 
-        // 102. What holds on Unity is given to every role, after the rules all roles follow, and a role's own part
+        // Unity 3. What holds on Unity is given to every role, after the rules all roles follow, and a role's own part
         // after its text. A builder's version folder is where a Unity Editor it left open would be looked for.
         string builder = Roles.RoleText(a, "builder"), triage = Roles.RoleText(a, "triage");
         string callDir = Path.Combine(a.Dir, "calls", "0001-builder-tree-play-jump-s-opus"), version = Path.Combine(a.Code, "play", "jump", "v1");

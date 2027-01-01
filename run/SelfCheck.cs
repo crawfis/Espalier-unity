@@ -3468,7 +3468,7 @@ static partial class SelfCheck
         // 94 and 95 are in SelfCheck.Pictures.cs.
         PicturesDrawn(tmp, espalier, Check);
         NewBuildAsked(tmp, espalier, Check);
-        // 100 to 102 are in SelfCheck.Unity.cs.
+        // Unity 1 to 3 are in SelfCheck.Unity.cs.
         OnUnity(tmp, espalier, Check);
 
         Check(EspalierFiles() == before, "Espalier's folder was not written to: every file the run made is in the application's folder or the pack");

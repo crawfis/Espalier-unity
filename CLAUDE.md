@@ -38,7 +38,8 @@ they ask for that.
 - `archive/`: why things are as they are. Nobody needs it to use Espalier. Search it before
   you change a rule, and do not read it whole: `choices.md` has every choice by number, with
   its reason, `runs.md` every run in full, `layout-changes.md` how the state layout changed,
-  and `role-notes.md` what was seen when the roles first ran.
+  and `role-notes.md` what was seen when the roles first ran. `unity-choices.md` and
+  `unity-layout-changes.md` have what only this edition chose and changed.
 
 When changing Espalier itself:
 
@@ -59,5 +60,12 @@ When changing Espalier itself:
 - Leave `method/roles/` and the rest of what came from `upstream` as it is wherever a
   file of `method/unity/` can say the same. Each change to a file that came from there
   is one more place where a merge can conflict. `git diff upstream/main` shows them.
+- A choice made for this edition goes at the end of `archive/unity-choices.md`, and a
+  change it makes to the layout in `archive/unity-layout-changes.md`, each numbered with a
+  U. `archive/choices.md`, `archive/layout-changes.md` and the list of choices by subject
+  in `method/orchestration.md` are Espalier's: they change only by a merge from `upstream`,
+  which adds to the end of each. The self-checks for Unity are numbered the same way.
+- To take over what changed in Espalier: `git fetch upstream`, then
+  `git merge upstream/main` on a branch, then `espalier selfcheck`.
 - Nothing is checked with `dotnet build` but Espalier's own program in `run/`. A game's
   code is compiled only by Unity, through the `unity` command line.

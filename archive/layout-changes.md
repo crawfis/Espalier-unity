@@ -488,11 +488,3 @@ After the owner asked for whole builds to be made by themselves, on 2026-12-31.
     built again without being asked for. The record of a kept build may have a
     `NEW BUILD ASKED` line: when a new build was last asked for after it, and by whom.
     Nothing else changed, and an application without the line builds as before.
-
-After the owner asked for an Espalier for Unity, on 2026-12-31.
-
-99. A pack's `pack.md` may have a `REPOSITORIES` line: the folders inside the
-    platform's folder that are the platform, each a repository of its own. A path in
-    `FILES`, in `LEFT OUT`, in a binding and in a request then begins with its
-    repository. `PARTS AT`, `READ AT`, `BOUND AT` and `PLATFORM AT` hold the commits
-    of all of them, joined by `+`. A pack without the line is read as before.
